@@ -2,7 +2,15 @@
 """
 # Covered Interest Parity (CIP) Deviations Summary
 
-CIP deviations measure arbitrage opportunities in currency markets.
+Daily deviations from covered interest parity for 8 currencies against the US dollar, at a 3-month horizon and with overnight index swap (OIS) rates. The spread is the **synthetic dollar rate minus the dollar OIS rate**, in basis points.
+
+Three things to know before using the data:
+
+- **Sign.** The spread is minus the cross-currency basis of Du, Tepper and Verdelhan (2018).
+- **CHF is about 18 bp too low from 2009 to 2017**, compared with Siriwardane, Sunderam and Wallen, and starts only in September 2009. We use SARON swaps for all dates. They use TOIS swaps through 2017.
+- **EUR ends on 2021-12-31**, with the last quote of the EONIA swap.
+
+The README has the details.
 """
 
 # %%
@@ -17,6 +25,7 @@ import chartbook
 
 BASE_DIR = chartbook.env.get_project_root()
 DATA_DIR = BASE_DIR / "_data"
+OUTPUT_DIR = BASE_DIR / "_output"
 
 # %%
 """
@@ -25,26 +34,28 @@ DATA_DIR = BASE_DIR / "_data"
 The CIP spread in log terms (basis points) is calculated as:
 
 $$
-\\text{CIP} = 10000 \\times \\left[ i_d - \\frac{360}{90}(\\ln F - \\ln S) - i_f \\right]
+\\text{CIP} = 10000 \\times \\left[ i_{foreign} - \\frac{360}{90}(\\ln F - \\ln S) - i_{USD} \\right]
 $$
 
 Where:
-- $i_d$: Domestic (foreign currency) interest rate
-- $i_f$: Foreign (USD) interest rate
-- $F$: 3-month forward rate
-- $S$: Spot rate
+- $i_{foreign}$: 3-month OIS rate of the foreign currency
+- $i_{USD}$: 3-month USD OIS rate
+- $F$: 3-month forward rate, in foreign currency per USD
+- $S$: Spot rate, in foreign currency per USD
+
+The first two terms are the synthetic dollar rate. OIS rates and the outlier filter follow Siriwardane, Sunderam and Wallen, "Segmented Arbitrage". Like them, we ignore that the rates have different day counts, which adds about 7 bp to the AUD, CAD, GBP, JPY and NZD spreads in 2023-2024.
 
 ### Interpretation
 
-- CIP = 0: No arbitrage opportunity (parity holds)
-- CIP > 0: Borrowing USD is relatively cheaper
-- CIP < 0: Borrowing foreign currency is relatively cheaper
+- CIP = 0: Parity holds
+- CIP > 0: Borrowing dollars directly is cheaper than borrowing them synthetically, through the foreign currency
+- CIP < 0: Borrowing dollars synthetically is cheaper
 
 ### Data Sources
 
 - Bloomberg FX spot rates
 - Bloomberg 3M forward points
-- Bloomberg OIS interest rates
+- Bloomberg 3-month OIS rates
 """
 
 # %%
@@ -78,6 +89,19 @@ print(cip_stats[['mean', 'std', 'min', 'max', 'skewness', 'kurtosis']].round(2).
 
 # %%
 """
+### Comparison with the Published Numbers
+
+Absolute values, in basis points, from January 2010 to February 2020. The published numbers are from Table 1 of Siriwardane, Sunderam and Wallen (HBS Working Paper 24-030, p. 61). CHF differs because of its rate, as explained above.
+"""
+
+# %%
+comparison = pd.read_csv(OUTPUT_DIR / "table1_comparison.csv", index_col="unique_id")
+for stat in ["mean", "median", "std", "min", "max"]:
+    print(f"\n{stat}")
+    print(comparison[[f"{stat}_ours", f"{stat}_published"]].T.to_string())
+
+# %%
+"""
 ### CIP Spreads Time Series
 """
 
@@ -90,10 +114,9 @@ for ccy in cip_wide.columns:
 ax.axhline(y=0, color='black', linestyle='--', alpha=0.5)
 ax.set_xlabel('Date')
 ax.set_ylabel('CIP Spread (bps)')
-ax.set_title('Covered Interest Parity Deviations')
+ax.set_title('CIP Deviations: Synthetic Dollar Rate minus Dollar OIS Rate')
 ax.legend()
 ax.grid(True, alpha=0.3)
-ax.set_ylim([-50, 210])
 
 plt.tight_layout()
 plt.savefig(DATA_DIR.parent / "_output" / "cip_spreads.png", dpi=150, bbox_inches='tight')
@@ -147,7 +170,7 @@ plt.show()
 |----------|-------------|
 | unique_id | Currency code (e.g., EUR, GBP, JPY) |
 | ds | Date |
-| y | CIP spread in basis points |
+| y | Synthetic dollar rate minus dollar OIS rate, in basis points |
 
 ### Currencies
 

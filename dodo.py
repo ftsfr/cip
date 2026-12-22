@@ -128,6 +128,7 @@ def task_format():
         "actions": ["python src/create_ftsfr_datasets.py"],
         "file_dep": [
             "src/create_ftsfr_datasets.py",
+            "src/calc_cip.py",
             DATA_DIR / "cip_spreads.parquet",
         ],
         "targets": [DATA_DIR / "ftsfr_cip_spreads.parquet"],
@@ -136,11 +137,26 @@ def task_format():
     }
 
 
+def task_compare():
+    """Compare the spreads with Table 1 of Siriwardane, Sunderam and Wallen."""
+    return {
+        "actions": ["python src/compare_to_published.py"],
+        "file_dep": [
+            "src/compare_to_published.py",
+            DATA_DIR / "ftsfr_cip_spreads.parquet",
+        ],
+        "targets": [OUTPUT_DIR / "table1_comparison.csv"],
+        "verbosity": 2,
+        "task_dep": ["format"],
+    }
+
+
 notebook_tasks = {
     "summary_cip_ipynb": {
         "path": "./src/summary_cip_ipynb.py",
         "file_dep": [
             DATA_DIR / "ftsfr_cip_spreads.parquet",
+            OUTPUT_DIR / "table1_comparison.csv",
         ],
         "targets": [],
     },
@@ -173,7 +189,7 @@ def task_run_notebooks():
                 *notebook_tasks[notebook]["targets"],
             ],
             "clean": True,
-            "task_dep": ["format"],
+            "task_dep": ["format", "compare"],
         }
 
 

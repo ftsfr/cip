@@ -1,14 +1,19 @@
 """
 Calculate Covered Interest Parity (CIP) spreads from foreign exchange data.
 
-CIP formula (log terms, in basis points):
-    CIP = 10000 × [domestic_i - (logF - logS)×(360/90) - foreign_i]
+The spread is the synthetic dollar rate minus the dollar OIS rate, in basis points:
+    CIP = 10000 × [i_foreign - (360/90)×(ln F - ln S) - i_usd]
 
 Where:
-- domestic_i: Foreign currency interest rate
-- foreign_i: USD interest rate
-- F: 3-month forward rate
-- S: Spot rate
+- i_foreign: 3-month OIS rate of the foreign currency
+- i_usd: 3-month USD OIS rate
+- F, S: 3-month forward and spot rates, in foreign currency per USD
+
+This is minus the cross-currency basis of Du, Tepper and Verdelhan (2018, eq. 4).
+The use of OIS rates follows Siriwardane, Sunderam and Wallen, "Segmented Arbitrage"
+(HBS Working Paper 24-030, p. 14). The scaling of the rates (no day-count
+adjustment) and the outlier filter follow their code,
+https://github.com/esiriwardane/arbitrage-spreads-public. See the README.
 
 Code adapted with permission from https://github.com/Kunj121/CIP
 """
@@ -131,9 +136,45 @@ def compute_cip_spreads(df_merged):
     return df_merged
 
 
-def clean_outliers(df_merged, window_size=45, threshold=10):
+def find_outliers(spread, window_days=45, threshold=10):
     """
-    Clean outliers using rolling median absolute deviation.
+    Flag the outliers of one spread, with the rule of Siriwardane, Sunderam and Wallen.
+
+    Each value is compared with the others within `window_days` calendar days before
+    and after it, itself excluded. It is an outlier if its distance from their median
+    is at least `threshold` times their mean absolute deviation. The deviation of each
+    value is measured from the median of its own window.
+
+    The rule is in the authors' code (cip/code/compute_cip.do), not in the paper. It
+    looks at later data, but only to delete a quote: no other value changes.
+    """
+    values = spread.dropna()
+    dates = pd.DatetimeIndex(values.index)
+    x = values.to_numpy()
+    window = pd.Timedelta(days=window_days)
+    start = dates.searchsorted(dates - window, side="left")
+    stop = dates.searchsorted(dates + window, side="right")
+
+    def neighbors(a, i):
+        return np.concatenate([a[start[i] : i], a[i + 1 : stop[i]]])
+
+    # A value with no neighbors cannot be judged, so it is kept
+    judged = [i for i in range(len(x)) if stop[i] - start[i] > 1]
+    abs_dev = np.full(len(x), np.nan)
+    for i in judged:
+        abs_dev[i] = abs(x[i] - np.median(neighbors(x, i)))
+
+    flag = np.zeros(len(x), dtype=bool)
+    for i in judged:
+        mean_abs_dev = neighbors(abs_dev, i).mean()
+        flag[i] = abs_dev[i] > 0 and abs_dev[i] >= threshold * mean_abs_dev
+
+    return pd.Series(flag, index=values.index).reindex(spread.index, fill_value=False)
+
+
+def clean_outliers(df_merged, window_days=45, threshold=10):
+    """
+    Set the outliers of each currency's spread to missing. See `find_outliers`.
     """
     currencies = ["AUD", "CAD", "CHF", "EUR", "GBP", "JPY", "NZD", "SEK"]
 
@@ -142,19 +183,18 @@ def clean_outliers(df_merged, window_size=45, threshold=10):
         if cip_col not in df_merged.columns:
             continue
 
-        rolling_median = df_merged[cip_col].rolling(window_size).median()
-        abs_dev = (df_merged[cip_col] - rolling_median).abs()
-        rolling_mad = abs_dev.rolling(window_size).mean()
-
-        outlier_mask = (abs_dev / rolling_mad) >= threshold
+        outlier_mask = find_outliers(df_merged[cip_col], window_days, threshold)
         df_merged.loc[outlier_mask, cip_col] = np.nan
 
     return df_merged
 
 
-def calculate_cip(end_date="2025-03-01", data_dir=DATA_DIR):
+def calculate_cip(end_date=None, data_dir=DATA_DIR):
     """
     Calculate CIP spreads from foreign exchange data.
+
+    Quotes are never filled: a spread needs all four quotes on its date. The sample
+    ends with the data, or at `end_date` if it is given.
     """
     data_dir = Path(data_dir)
 

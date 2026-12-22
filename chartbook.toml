@@ -1,6 +1,6 @@
 [project]
 name = "Covered Interest Parity Deviations"
-description = "CIP deviations measuring arbitrage opportunities in currency markets"
+description = "Daily CIP deviations for 8 currencies: 3-month synthetic dollar rate minus dollar OIS rate"
 contributors = [
     "Jeremy Bejarano",
     "Kunj Mehta",
@@ -18,12 +18,12 @@ build = "doit"
 [notebooks.summary_cip]
 name = "summary_cip"
 description = "Summary statistics and visualization of CIP deviations"
-path = "_output/summary_cip.ipynb"
+path = "_output/summary_cip_ipynb.ipynb"
 publishable = true
 
 [dataframes.ftsfr_cip_spreads]
 name = "ftsfr_cip_spreads"
-description = "Daily CIP deviations for 8 currencies vs USD"
+description = "Daily CIP deviations for 8 currencies vs USD, in bp: 3-month synthetic dollar rate minus dollar OIS rate (minus the cross-currency basis)"
 sources = [
     "Bloomberg FX",
 ]
@@ -56,7 +56,16 @@ date_col = "ds"
 docs = """
 ## CIP Deviations
 
-Covered Interest Parity deviations in basis points.
+Daily deviations from covered interest parity, in basis points, at a 3-month horizon and with OIS rates.
+
+The spread is the synthetic dollar rate minus the dollar OIS rate. **This is minus the cross-currency basis of Du, Tepper and Verdelhan (2018).**
+
+### Read before use
+
+- **CHF is about 18 bp too low from 2009 to 2017**, compared with Siriwardane, Sunderam and Wallen, and starts only in September 2009. We use SARON swaps for all dates. They use TOIS swaps through 2017.
+- **EUR ends on 2021-12-31**, with the last quote of the EONIA swap.
+- Rates with different day counts are not converted, as in Siriwardane et al. This adds about 7 bp to AUD, CAD, GBP, JPY and NZD in 2023-2024, and about 1 bp in 2010-2020.
+- Files built before December 2026 lack EUR on 16-18 September 2008, and CAD, GBP and JPY on 17-18 September 2008.
 
 ### Columns
 
@@ -64,25 +73,27 @@ Covered Interest Parity deviations in basis points.
 |--------|-------------|
 | unique_id | Currency code (e.g., EUR, GBP, JPY) |
 | ds | Date |
-| y | CIP spread in basis points |
+| y | Synthetic dollar rate minus dollar OIS rate, in basis points |
 
 ### Methodology
 
 $$
-CIP = 10000 × [i_d - (360/90)(ln F - ln S) - i_f]
+CIP = 10000 × [i_{foreign} - (360/90)(ln F - ln S) - i_{USD}]
 $$
 
 Where:
-- i_d: Domestic (foreign currency) interest rate
-- i_f: Foreign (USD) interest rate
-- F: 3-month forward rate
-- S: Spot rate
+- i_foreign: 3-month OIS rate of the foreign currency
+- i_USD: 3-month USD OIS rate
+- F: 3-month forward rate, in foreign currency per USD
+- S: Spot rate, in foreign currency per USD
+
+The use of OIS rates, and the filter that deletes isolated outliers, follow Siriwardane, Sunderam and Wallen, "Segmented Arbitrage". The filter uses later data, but only to delete a quote. Nothing is filled.
 
 ### Interpretation
 
-- CIP = 0: No arbitrage (parity holds)
-- CIP > 0: Borrowing USD is cheaper
-- CIP < 0: Borrowing foreign currency is cheaper
+- CIP = 0: Parity holds
+- CIP > 0: Borrowing dollars directly is cheaper than borrowing them synthetically, through the foreign currency
+- CIP < 0: Borrowing dollars synthetically is cheaper
 
 ### Currencies
 
@@ -90,7 +101,7 @@ AUD, CAD, CHF, EUR, GBP, JPY, NZD, SEK
 
 ### Data Source
 
-Bloomberg FX spot rates, forward points, and OIS interest rates
+Bloomberg FX spot rates, 3-month forward points, and 3-month OIS rates
 """
 
 [charts.cip_deviations]
@@ -107,12 +118,14 @@ tags = [
 docs = """
 ## CIP Deviations Chart
 
-Interactive time series showing Covered Interest Parity deviations for 8 currencies against USD.
+Interactive time series of deviations from covered interest parity for 8 currencies against USD: the 3-month synthetic dollar rate minus the dollar OIS rate, in basis points. This is minus the cross-currency basis of Du, Tepper and Verdelhan (2018).
+
+CHF is about 18 bp too low from 2009 to 2017 and starts in September 2009, because of the rate series used. EUR ends on 2021-12-31.
 
 ### Interpretation
-- **CIP = 0**: No arbitrage opportunity (parity holds)
-- **CIP > 0**: Borrowing USD is relatively cheaper
-- **CIP < 0**: Borrowing foreign currency is relatively cheaper
+- **CIP = 0**: Parity holds
+- **CIP > 0**: Borrowing dollars directly is cheaper than borrowing them synthetically, through the foreign currency
+- **CIP < 0**: Borrowing dollars synthetically is cheaper
 
 ### Currencies
 AUD, CAD, CHF, EUR, GBP, JPY, NZD, SEK

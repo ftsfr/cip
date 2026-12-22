@@ -2,7 +2,8 @@
 Create FTSFR standardized datasets for CIP spreads.
 
 Outputs:
-- ftsfr_cip_spreads.parquet: Daily CIP deviations for 8 currencies
+- ftsfr_cip_spreads.parquet: Daily CIP deviations for 8 currencies, in basis points:
+  synthetic dollar rate minus dollar OIS rate (minus the cross-currency basis)
 """
 
 import sys

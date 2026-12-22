@@ -8,18 +8,36 @@ journal = "Journal of Finance"
 description = "The paper investigates deviations from the covered interest rate parity (CIP) condition, revealing significant and persistent arbitrage opportunities in major currency markets post-global financial crisis."
 empirical_facts = [
     "CIP deviations have been persistent among G10 currencies since the 2008 financial crisis, leading to significant arbitrage opportunities.",
-    "The average annualized absolute value of the cross-currency basis is 24 basis points at the three-month horizon and 27 basis points at the five-year horizon from 2010 to 2016.",
+    "The average annualized absolute value of the Libor cross-currency basis of the G10 currencies is 24 basis points at the three-month horizon and 26 basis points at the five-year horizon over 2010-2015 (manuscript of November 2016, p. 2). These are not averages of this dataset, which uses OIS rates and has the opposite sign.",
     "CIP deviations are not explained by credit risk differences, as evidenced by the analysis of fully collateralized repo contracts and KfW bonds.",
     "The cross-currency basis is positively correlated with nominal interest rates and other liquidity spreads.",
 ]
 lessons_learned = [
-    "Post-crisis regulatory reforms have a causal impact on CIP deviations and arbitrage opportunities.",
+    "Difference-in-differences tests around quarter ends, with one-week and one-month contracts, suggest that bank regulation causes part of the deviations.",
     "Constraints on financial intermediaries and international funding imbalances contribute to persistent CIP deviations.",
-    "CIP deviations increase towards quarter-ends due to tighter balance sheet constraints faced by banks.",
+    "One-week and one-month CIP deviations increase when the contract crosses a quarter-end, when banks report their balance sheets. No such effect is expected for three-month contracts, the horizon of this dataset.",
     "The cross-currency basis is influenced by the shadow costs of banks' balance sheets.",
 ]
 data_sources = [
-    "Bank of International Settlements reports on FX forward and swap markets",
+    "Bank for International Settlements reports on FX forward and swap markets",
     "Libor interest rates and credit default spreads of banks",
     "General collateral repurchase agreements (repo) and KfW bonds",
+]
+
+[Siriwardane2025]
+title = "Segmented Arbitrage"
+authors = "Emil Siriwardane, Adi Sunderam, and Jonathan Wallen"
+year = 2025
+journal = "Journal of Finance"
+description = "The paper studies 32 arbitrage spreads in equity, fixed income and foreign exchange markets. Its CIP spreads are the source of the method used here: 3-month OIS rates, 8 currencies, and the outlier filter in the authors' code."
+empirical_facts = [
+    "The average pairwise correlation between the 32 arbitrage spreads is 22%.",
+    "The average absolute 3-month CIP spread from January 2010 to February 2020 ranges from 11 basis points for NZD to 51 for CHF (HBS Working Paper 24-030, Table 1).",
+]
+lessons_learned = [
+    "Funding is segmented: certain trades rely on specific funding sources, so their spreads are sensitive to localized funding shocks.",
+    "Balance sheets are segmented: intermediaries specialize in certain trades, so spreads are sensitive to shocks to individual intermediaries.",
+]
+data_sources = [
+    "Bloomberg spot and forward exchange rates and OIS rates, for the CIP spreads",
 ]

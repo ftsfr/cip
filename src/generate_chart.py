@@ -24,7 +24,7 @@ def generate_cip_chart():
         x="ds",
         y="y",
         color="unique_id",
-        title="Covered Interest Parity Deviations",
+        title="Covered Interest Parity Deviations: Synthetic Dollar Rate minus Dollar OIS Rate (3-Month)",
         labels={
             "ds": "Date",
             "y": "CIP Spread (bps)",
