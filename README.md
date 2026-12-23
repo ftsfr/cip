@@ -182,16 +182,22 @@ These are the papers' results. This pipeline does not test them.
 
 - Bloomberg Terminal running, for the pull only
 - Python 3.12, which uv installs if it is missing
-- For a Bloomberg pull, `xbbg` 0.7.7 and Bloomberg's `blpapi`: run `uv run --extra bloomberg doit`
 
 ## Setup
 
-1. Ensure Bloomberg Terminal is running
-2. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). On the first run it installs Python and every
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/). On the first run it installs Python and every
    package, at the versions in `uv.lock`
-3. Run pipeline: `uv run doit`
+2. Run pipeline: `uv run doit`
 
-To rebuild from quotes already in `_data`, without a pull, run `SKIP_BLOOMBERG=1 uv run doit`.
+To pull from Bloomberg, open the Bloomberg Terminal on the same computer and run
+
+```bash
+BLOOMBERG_TERMINAL_OPEN=1 uv run --extra bloomberg doit
+```
+
+In PowerShell: `$env:BLOOMBERG_TERMINAL_OPEN=1; uv run --extra bloomberg doit`. This overwrites the Bloomberg files in
+`_data`. It also installs `xbbg` 0.7.7 and Bloomberg's `blpapi`. Without the setting, `uv run doit` uses the files in
+`_data` and does not contact Bloomberg.
 
 Run the tests, which need no Bloomberg data, with `uv run python -m pytest tests`.
 
