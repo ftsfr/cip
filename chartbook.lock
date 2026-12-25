@@ -1,0 +1,61 @@
+{
+  "schema": "chartbook/lock/v4",
+  "root": "ftsfr/cip",
+  "outputs": {
+    "records": [
+      {
+        "kind": "Dataframe",
+        "version": "chartbook/v1",
+        "id": "ftsfr/cip:ftsfr_cip_spreads",
+        "ref": {
+          "scope": "ftsfr",
+          "pipeline": "cip",
+          "kind": "dataframe",
+          "name": "ftsfr_cip_spreads"
+        },
+        "pipeline": "ftsfr/cip",
+        "location": {
+          "kind": "file",
+          "path": "./_data/ftsfr_cip_spreads.parquet"
+        },
+        "content_hash": "sha256:60a1674d593614f8b7988f02e6f616c1ff791cc01fd58d14275f64d9402e9be2",
+        "size_bytes": 562841,
+        "date_col": "ds",
+        "as_of": "2025-08-12",
+        "rows": {
+          "2001-12-04/2001-12-31": "sha256:fce1fc6f8ebc95a046844023dd988bb0770e6b007bc29533f235a41f2f913ed1",
+          "2002-01-02/2002-12-31": "sha256:ad20896fa755c4729ee9a00b969fce6250b2ad757ff7855815c8ff7e628a782c",
+          "2003-01-01/2003-12-31": "sha256:53e2c4baf2b5a4e7fcef2817e4c68a52f10598b0e13fe48d81f4458e457b6f5e",
+          "2004-01-01/2004-12-31": "sha256:f318818889c895918006cb5c16500463b5856174a7b2b572d7a9760186ce2631",
+          "2005-01-03/2005-12-30": "sha256:ee9937cc1877c8fff6e2017795fb95a44e8b482e81cba8bd1742ab7aceb3d080",
+          "2006-01-02/2006-12-29": "sha256:932a9d964eedd8d7ac9b6dea534aac8a54fc189cc9b7a23a3978f4d0868fd81d",
+          "2007-01-01/2007-12-31": "sha256:7f345f15f7ac4a30640f38eb3e3071a7755681ac293c3a2c227249a7b3dca456",
+          "2008-01-01/2008-12-31": "sha256:727546f7985c20f0ddab896e782127d0297f41bfa1aa3ccc908f58dad7ae0df0",
+          "2009-01-01/2009-12-31": "sha256:aaa9a65424288c76d94b98db8b6cfa0be0d8df621ddeb8852e0d68d8a785b22b",
+          "2010-01-01/2010-12-31": "sha256:272d0f6ebbf64bcb937aaf1abeca727a4b9d6dbf28037d323340b3a33bb5f341",
+          "2011-01-03/2011-12-30": "sha256:56d1cdf256f1101c23333600c7913b73f7056baef7a7d2d4a5b42981f07c9198",
+          "2012-01-02/2012-12-31": "sha256:bf55b7dd820c96973644959e2c6110804bbfa45bc5128baf59605f8656f614c9",
+          "2013-01-01/2013-12-31": "sha256:e1bace31558a72f058d6bb3286821afd96d0f79c6f41901c10d8de396b34d87c",
+          "2014-01-01/2014-12-31": "sha256:a5cf007b097b52bc6e2fa716d78cb70e3c469d4b54aca2c62698487ed92ec20b",
+          "2015-01-01/2015-12-31": "sha256:f939305cde30ebd864533b804a9b1d698dfb2f10b54ed70d54ae3037e0ee3b83",
+          "2016-01-01/2016-12-30": "sha256:88535d8a218e1ef3bfd179b0bf57666e05aca2ce5048219fa73e88814b23ecd7",
+          "2017-01-02/2017-12-29": "sha256:43f3dc5e0d0ed7d1a95c0bb104b7662070df60335890ffc1a52accf7a538a79f",
+          "2018-01-01/2018-12-31": "sha256:ff6748849e920ae7b95deb8cc0e9b1300aea16820e721ca3c6c88e6b59a10192",
+          "2019-01-01/2019-12-31": "sha256:5137551ab0946b32288c9b826a57979a6bee8fc0fcad33a71007c6a6858b813c",
+          "2020-01-01/2020-12-31": "sha256:8669ae40b8c324e0583791f6cf3aeb4e70c6a99624a9980a437c766da09bd2f5",
+          "2021-01-01/2021-12-31": "sha256:03e29f952a481c47279c02a3ffe3fe6a874daca6e17727025bde6a267d640f04",
+          "2022-01-03/2022-12-30": "sha256:48cc0d369df77b183d317d3f73c8cb8d5d90ff808496e2c0fde58f47ccb33f0f",
+          "2023-01-03/2023-12-29": "sha256:f71d3db9b8146a14002cd6568a5a7f0988e39fa33c79f5e3cbfa793f91b7ce40",
+          "2024-01-01/2024-12-31": "sha256:16f145f5a7c78a00e1254df1fa97740b0f56c7fb0ea2aa36c6dac65469684154",
+          "2025-01-01/2025-08-12": "sha256:eb56bcda59aaffc4c8f0a42a387016454f24cdd5608069c3b27fa348fed2bf8a"
+        },
+        "row_count": 44309,
+        "column_kinds": {
+          "unique_id": "text",
+          "ds": "timestamp",
+          "y": "float"
+        }
+      }
+    ]
+  }
+}
